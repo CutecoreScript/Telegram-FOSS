@@ -18,15 +18,19 @@ jobs:
           java-version: '11'
           distribution: 'temurin'
 
-      - name: Install build dependencies
-        run: sudo apt-get update && sudo apt-get install -y golang yasm nasm ninja-build
+      - name: Install build dependencies and NDK r21e
+        run: |
+          sudo apt-get update && sudo apt-get install -y golang yasm nasm ninja-build unzip wget
+          wget -q https://google.com
+          unzip -q android-ndk-r21e-linux-x86_64.zip -d /usr/local/lib/android/sdk/ndk/
+          rm android-ndk-r21e-linux-x86_64.zip
 
       - name: Fix gradle.properties VM options
         run: sed -i 's/-XX:+UnlockExperimentalVMOptions//g; s/-XX:+UseCGroupMemoryLimitForHeap//g' gradle.properties
 
       - name: Build native libraries (libvpx, ffmpeg, boringssl)
         run: |
-          export NDK=$(ls -d /usr/local/lib/android/sdk/ndk/* | tail -n 1)
+          export NDK=/usr/local/lib/android/sdk/ndk/android-ndk-r21e
           export NINJA_PATH=$(which ninja)
           cd TMessagesProj/jni
           chmod +x *.sh
